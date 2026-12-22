@@ -174,16 +174,29 @@ def test_rm_dataset(capsys, interp):
     interp.do_cd("Group1")
     interp.do_cd("Subgroup1")
     interp.do_rm("field1")
-    interp.do_ls('')
-    out, err = capsys.readouterr()
-    assert out.split("\n")[1] == " field2"
+    try:
+        interp.do_ls('')
+        out, err = capsys.readouterr()
+        assert out.split("\n")[1] == " field2"
+    finally:
+        # restore the shared dummy file
+        if "Group1/Subgroup1/field1" not in interp.h5file:
+            interp.h5file["Group1/Subgroup1/field1"] = np.arange(100)
+        interp.do_close()
 
 # `rm` command
 def test_rm_group(capsys, interp):
     interp.do_rm("Group2")
-    interp.do_ls('')
-    out, err = capsys.readouterr()
-    assert out.split("\n")[1] == "Group1/"
+    try:
+        interp.do_ls('')
+        out, err = capsys.readouterr()
+        assert out.split("\n")[1] == "Group1/"
+    finally:
+        # restore the shared dummy file
+        if " Group2" not in interp.h5file:
+            interp.h5file.create_group(" Group2")
+            interp.h5file[" Group2"]["field1"] = np.zeros(10)
+        interp.do_close()
 
 # `exit` command
 def test_exit(capsys, interp):
